@@ -1,37 +1,49 @@
 # 01 · Why This Workflow Makes You 10x More Productive
 
-## The Real Problem: "AI Slot-Machine Anxiety"
+## You Don't Manage Notion. Your LLMs Do.
 
-If you have tried using AI to plan your morning, write social posts, or turn raw ideas into tasks, you probably know this feeling:
+Most people hesitate to adopt a Notion + AI workflow because they think: *"Great, now I have to spend an hour a week organizing Notion pages."*
 
-- You sit down with a great idea, open a chat, and hesitate.
-- You are not sure how the model is going to behave today.
-- Yesterday it formatted your tasks cleanly and nailed your tone. Today it invents a new structure, writes robotic clickbait phrases, or forgets half your preferences.
+**That is the opposite of how GTDAI works.**
 
-That hesitation kills momentum. Instead of creating, you spend half your energy re-explaining your rules, re-prompting, and cleaning up inconsistent outputs.
-
-**The root cause is simple:** people ask a probabilistic language model to do *both* creative thinking and rigid rule enforcement at the same time, using rules hidden inside long chat histories.
-
----
-
-## The Fix: Separate Creativity from Plumbing (3 Layers)
-
-This starter kit replaces guesswork with **visible, deterministic plumbing** across 3 clean layers:
-
-| Layer | Where It Lives | What It Does | Why You Can Trust It |
-| :--- | :--- | :--- | :--- |
-| **1. Visible Rules** | Notion **`01 · Rules & Playbook`** + `AGENTS.md` | Holds your voice, safety gates, and formatting rules in one table you can read and edit anytime. | No hidden prompts. Change a rule once in Notion, and every future run picks it up. |
-| **2. Deterministic Plumbing** | `controllers/` + `.agents/skills/` | Runs fixed schemas and Python code-level checks (Hard Gates) before you ever see a draft. | Code never forgets. Em dashes, banned hype words, and `In Review` locks are checked programmatically. |
-| **3. Creative Execution** | Your AI Agent (LLM) | Turns your raw morning ideas into sharp hooks, tasks, and drafts inside those guardrails. | The model focuses 100% on creative output while the plumbing guarantees structure and compliance. |
+In GTDAI, **Notion is just the shared brain and glass control panel for your company**:
+- You talk to your LLM in plain English.
+- Your LLM captures your ideas, clarifies them into GTD Next Actions, drafts your content, and saves your rules and brand preferences into Notion automatically from your normal conversations.
+- You *can* open Notion anytime to see or edit what your AI knows - but you never have to manually maintain it.
 
 ---
 
-## What 10x Productivity Actually Looks Like
+## The Multi-LLM Advantage (One Brain, Every AI Tool)
 
-1. **Zero blank-page friction:** You drop 1 to 5 messy ideas in the morning (in Notion or chat) and run one command.
-2. **Identical task shape every single day:** Every idea produces the exact same standardized task card in `03 · Master Tasks`, with the same fields, naming convention, and `In Review` safety pause.
-3. **Proof on every output (The Rule Manifest):** Every draft and run log stamps a visible receipt showing *which exact rules* were loaded and whether code-level Hard Gates passed.
-4. **Compounding quality:** Every time you tweak a draft because you didn't like a phrase or layout, you add 1 row to `01 · Rules & Playbook`. You never have to correct the same mistake twice.
+Almost nobody uses just **one** AI anymore:
+- You might use **Antigravity**, **Claude Code**, or **Cursor** as your daily builder.
+- You might use **GrokBot** on X to monitor feeds, spot trends, and capture post ideas.
+- You might use **ChatGPT** for strategy brainstorming or quick research.
+
+Without a shared brain, every tool is trapped in its own silo. You repeat your brand voice, your formatting rules, and your priorities over and over again.
+
+With **GTDAI-skeleton**, **every LLM connects to the exact same Notion brain and repository instructions**. When you add a rule in a conversation with Antigravity, GrokBot and ChatGPT see it too. When GrokBot drops an idea into `02 · Ideas & Inbox`, your daily coding agent picks it up with your exact rules already loaded.
+
+---
+
+## Bare Bones on Day 1 -> Any Business in One Conversation
+
+This repo starts completely bare on purpose - just **4 clean databases** and **2 universal starter rules** (`R-01` Human-in-the-Loop Safety Gate + `R-02` Plain Voice & Zero-Hype Style Gate).
+
+Why? Because in **one 5-minute conversation** with your LLM (`.agents/skills/onboard-business/SKILL.md`), you can shape this clean GTD skeleton into an operating system for **any** business:
+- **Real estate:** Listing descriptions, follow-ups, Fair Housing guardrails, local market posts.
+- **Trades & service businesses:** Intake checklists, estimate drafts, review replies.
+- **Creators & solo founders:** Daily content repurposing, build-in-public receipts, feature triage.
+
+---
+
+## Separate Creativity from Plumbing (3 Layers)
+
+| Layer | Where It Lives | What It Guarantees |
+| :--- | :--- | :--- |
+| **1. Shared Brain (Visible Rules)** | Notion **`01 · Rules & Playbook`** + `AGENTS.md` | Every LLM you use reads the exact same rules, tone, and tasks. |
+| **2. Deterministic Hard Gates** | `controllers/rule_engine.py` | Python mechanically checks finished drafts (`--lint`) for zero em dashes, banned hype phrases, `In Review` status, and rule freshness (`synced_at`). |
+| **3. Creative Execution** | Your LLMs (Antigravity, Claude, Cursor, GrokBot, ChatGPT) | Handles all the thinking, GTD clarification, writing, and Notion updates automatically. |
 
 ---
 

@@ -1,24 +1,26 @@
 """
-rule_engine.py
-Deterministic rule loader, Rule Manifest builder, and code-level Hard Gate linter.
+rule_engine.py (v1.1)
+Deterministic rule loader, Rule Manifest builder, staleness checker, and code-level Hard Gate linter.
 
-Separates probabilistic LLM creativity from deterministic enforcement:
-- Loads active rules from `rules/active_rules.json` (synced from Notion 01 · Rules & Playbook).
-- Filters rules by scope (`Global` + requested scopes).
-- Builds a visible Rule Manifest so users always know which rules governed a run.
-- Enforces Hard Gates in Python (em dashes, banned hype words, required status/fields).
+Supports BOTH:
+1. Library usage from controllers (e.g., idea_intake.py).
+2. Direct CLI linting of any finished LLM-written draft before moving a task to In Review:
+       python controllers/rule_engine.py --lint drafts/my-post.md --status "In Review"
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_RULES_PATH = ROOT_DIR / "rules" / "active_rules.json"
+STALE_AFTER_HOURS = 48
 
 
 @dataclass
@@ -49,11 +51,11 @@ class LintResult:
         }
 
 
-def load_active_rules(
+def load_rules_bundle(
     scopes: list[str] | None = None,
     rules_path: Path = DEFAULT_RULES_PATH,
-) -> list[dict[str, Any]]:
-    """Return active rules matching 'Global' plus any requested scopes."""
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return (active_rules, metadata) including sync staleness status."""
     if not rules_path.exists():
         raise FileNotFoundError(
             f"Rules file not found at {rules_path}. Sync from Notion 01 · Rules & Playbook first."
@@ -63,20 +65,64 @@ def load_active_rules(
     if scopes:
         allowed.update(scopes)
 
-    return [
+    active = [
         rule
         for rule in data.get("rules", [])
         if rule.get("active", False) and rule.get("scope") in allowed
     ]
 
+    synced_at = data.get("synced_at", "")
+    is_stale = False
+    stale_note = "Fresh"
+    if not synced_at:
+        is_stale = True
+        stale_note = "Missing synced_at timestamp - ask your LLM to sync from Notion 01 · Rules & Playbook."
+    else:
+        try:
+            synced_dt = datetime.fromisoformat(synced_at.replace("Z", "+00:00"))
+            age_hours = (datetime.now(timezone.utc) - synced_dt).total_seconds() / 3600.0
+            if age_hours > STALE_AFTER_HOURS:
+                is_stale = True
+                stale_note = (
+                    f"Rules cache is {int(age_hours)}h old (>{STALE_AFTER_HOURS}h) - "
+                    "ask your LLM to sync from Notion 01 · Rules & Playbook."
+                )
+        except ValueError:
+            is_stale = True
+            stale_note = "Invalid synced_at format - re-sync rules from Notion."
 
-def build_rule_manifest(rules: list[dict[str, Any]]) -> dict[str, Any]:
+    meta = {
+        "source": data.get("source", "unknown"),
+        "synced_at": synced_at or "Not recorded",
+        "is_stale": is_stale,
+        "sync_status": stale_note,
+    }
+    return active, meta
+
+
+def load_active_rules(
+    scopes: list[str] | None = None,
+    rules_path: Path = DEFAULT_RULES_PATH,
+) -> list[dict[str, Any]]:
+    """Backwards-compatible helper returning only the filtered active rules list."""
+    rules, _ = load_rules_bundle(scopes=scopes, rules_path=rules_path)
+    return rules
+
+
+def build_rule_manifest(
+    rules: list[dict[str, Any]],
+    meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Create a human- and machine-readable manifest proving which rules were loaded."""
     summary_tokens = [f"{r['id']} ({r['scope']} · {r['enforcement']})" for r in rules]
+    meta = meta or {"synced_at": "Not recorded", "is_stale": False, "sync_status": "Unknown"}
     return {
         "rule_count": len(rules),
         "rule_ids": [r["id"] for r in rules],
         "summary": ", ".join(summary_tokens) if summary_tokens else "None",
+        "synced_at": meta.get("synced_at", "Not recorded"),
+        "is_stale": meta.get("is_stale", False),
+        "sync_status": meta.get("sync_status", "Unknown"),
         "rules": [
             {
                 "id": r["id"],
@@ -94,7 +140,7 @@ def lint_content_and_task(
     task_status: str,
     rules: list[dict[str, Any]],
 ) -> LintResult:
-    """Deterministically enforce all active Hard Gate checks in Python."""
+    """Deterministically enforce all active data-driven Hard Gate checks in Python."""
     violations: list[GateViolation] = []
     checked: list[str] = []
 
@@ -135,7 +181,41 @@ def lint_content_and_task(
                     GateViolation(
                         rule_id=rule_id,
                         rule_name=rule_name,
-                        message=f"Found banned hype phrase: '{phrase}'.",
+                        message=f"Found banned phrase: '{phrase}'.",
+                    )
+                )
+
+        # Gate 4: Optional max character limit (e.g., X posts or bios)
+        max_chars = checks.get("max_chars")
+        if isinstance(max_chars, int) and len(text.strip()) > max_chars:
+            violations.append(
+                GateViolation(
+                    rule_id=rule_id,
+                    rule_name=rule_name,
+                    message=f"Draft length ({len(text.strip())} chars) exceeds max_chars ({max_chars}).",
+                )
+            )
+
+        # Gate 5: Optional forbidden regex patterns (e.g., unverified pricing or guarantees)
+        for pattern in checks.get("forbid_regex", []):
+            match = re.search(pattern, text, flags=re.IGNORECASE)
+            if match:
+                violations.append(
+                    GateViolation(
+                        rule_id=rule_id,
+                        rule_name=rule_name,
+                        message=f"Matched forbidden pattern '{pattern}' ('{match.group(0)}').",
+                    )
+                )
+
+        # Gate 6: Optional required section headings
+        for heading in checks.get("required_sections", []):
+            if heading.lower() not in text.lower():
+                violations.append(
+                    GateViolation(
+                        rule_id=rule_id,
+                        rule_name=rule_name,
+                        message=f"Missing required section: '{heading}'.",
                     )
                 )
 
@@ -149,12 +229,51 @@ def lint_content_and_task(
 def format_manifest_markdown(manifest: dict[str, Any], lint_result: LintResult) -> str:
     """Render a clean Rule Manifest header to stamp onto every generated draft."""
     gate_badge = "PASS" if lint_result.passed else f"FAIL ({len(lint_result.violations)} issue(s))"
+    sync_line = f"`{manifest['synced_at']}`"
+    if manifest.get("is_stale"):
+        sync_line += f" (WARNING: {manifest['sync_status']})"
+
     lines = [
         "> **Rule Manifest (Verified Plumbing Receipt)**",
         f"> - **Rules Loaded ({manifest['rule_count']}):** {manifest['summary']}",
+        f"> - **Rules Synced At:** {sync_line}",
         f"> - **Code-Level Hard Gates:** `{gate_badge}`",
     ]
     if not lint_result.passed:
         for v in lint_result.violations:
             lines.append(f"> - **Violation [{v.rule_id}]:** {v.message}")
     return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Lint any finished draft against active Hard Gates.")
+    parser.add_argument("--lint", type=Path, required=True, help="Path to Markdown/text draft to verify.")
+    parser.add_argument("--status", type=str, default="In Review", help="Target Notion task status.")
+    parser.add_argument(
+        "--scopes",
+        nargs="*",
+        default=["Content", "Tasks"],
+        help="Additional rule scopes beyond Global.",
+    )
+    args = parser.parse_args()
+
+    draft_text = args.lint.read_text(encoding="utf-8")
+    rules, meta = load_rules_bundle(scopes=args.scopes)
+    manifest = build_rule_manifest(rules, meta)
+    result = lint_content_and_task(text=draft_text, task_status=args.status, rules=rules)
+
+    print(
+        json.dumps(
+            {
+                "file": str(args.lint),
+                "rule_manifest": manifest,
+                "lint": result.to_dict(),
+            },
+            indent=2,
+        )
+    )
+    raise SystemExit(0 if result.passed else 1)
+
+
+if __name__ == "__main__":
+    main()

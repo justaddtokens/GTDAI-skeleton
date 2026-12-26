@@ -1,16 +1,17 @@
 """
-idea_intake.py
+idea_intake.py (v1.1)
 Deterministic Morning Idea-to-Task & Draft Controller.
 
 Takes 1 or more raw ideas (from CLI or JSON), compiles active rules from
 `rules/active_rules.json` (synced from Notion 01 · Rules & Playbook),
-builds standardized Master Task payloads, runs code-level Hard Gate checks,
-saves Markdown drafts stamped with a Rule Manifest, and writes a JSON receipt.
+builds standardized Master Task payloads (defaulting `Today = False` so your
+daily board never floods), runs code-level Hard Gate checks, saves Markdown
+drafts stamped with a Rule Manifest, and writes an auditable JSON receipt.
 
 Usage:
     python controllers/idea_intake.py
     python controllers/idea_intake.py --input sandbox-seed/sample_ideas.json
-    python controllers/idea_intake.py --idea "How I use Notion rules to stop AI drift" --type "Social Post"
+    python controllers/idea_intake.py --idea "How I use Notion rules" --type "Social Post" --today
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from rule_engine import (
     build_rule_manifest,
     format_manifest_markdown,
     lint_content_and_task,
-    load_active_rules,
+    load_rules_bundle,
 )
 
 DRAFTS_DIR = ROOT_DIR / "drafts"
@@ -51,9 +52,13 @@ class IdeaIntakeController(BaseController):
     name = "idea_intake"
     dry_run = True  # Never auto-publish; always stage in In Review
 
-    def process_ideas(self, ideas: list[dict[str, str]]) -> dict[str, Any]:
-        active_rules = load_active_rules(scopes=["Content", "Tasks"])
-        manifest = build_rule_manifest(active_rules)
+    def process_ideas(
+        self,
+        ideas: list[dict[str, Any]],
+        default_today: bool = False,
+    ) -> dict[str, Any]:
+        active_rules, rules_meta = load_rules_bundle(scopes=["Content", "Tasks"])
+        manifest = build_rule_manifest(active_rules, rules_meta)
 
         DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
         date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -61,10 +66,11 @@ class IdeaIntakeController(BaseController):
         standardized_tasks: list[dict[str, Any]] = []
         all_gates_passed = True
 
-        for idx, raw in enumerate(ideas, start=1):
-            title = raw.get("idea", "").strip()
-            idea_type = raw.get("type", "Social Post").strip() or "Social Post"
-            notes = raw.get("notes", "").strip()
+        for raw in ideas:
+            title = str(raw.get("idea", "")).strip()
+            idea_type = str(raw.get("type", "Social Post")).strip() or "Social Post"
+            notes = str(raw.get("notes", "")).strip()
+            is_today = bool(raw.get("today", default_today))
             if not title:
                 continue
 
@@ -73,17 +79,18 @@ class IdeaIntakeController(BaseController):
             draft_slug = slugify(title)
             draft_path = DRAFTS_DIR / f"{date_str}-{draft_slug}.md"
 
-            # Draft body structure (consistent shape every morning)
+            # Draft scaffold (your LLM fills in the substantive draft, then lints it with rule_engine.py --lint)
             body = (
                 f"# {title}\n\n"
                 f"- **Type:** {idea_type}\n"
                 f"- **Status:** {safe_status}\n"
+                f"- **Scheduled For Today:** {'Yes' if is_today else 'No (Backlog / Ready Queue)'}\n"
                 f"- **Source Notes:** {notes or 'None provided yet.'}\n\n"
                 "## Core Angle\n"
                 f"Explain the real problem behind '{title}', the exact setup/plumbing used, and the concrete result.\n\n"
                 "## Next Actions Checklist\n"
-                "- [ ] Confirm the concrete proof / receipt (screenshot, time saved, or live demo)\n"
-                "- [ ] Tighten the opening 2-line hook\n"
+                "- [ ] Have your AI agent write the finished draft above using active Playbook guidelines\n"
+                f"- [ ] Run `python controllers/rule_engine.py --lint {draft_path.relative_to(ROOT_DIR)}` to verify Hard Gates\n"
                 "- [ ] Approve in Notion 03 · Master Tasks before publishing\n"
             )
 
@@ -109,7 +116,7 @@ class IdeaIntakeController(BaseController):
                 "Blocker": ""
                 if lint.passed
                 else "; ".join(f"[{v.rule_id}] {v.message}" for v in lint.violations),
-                "Today": True,
+                "Today": is_today,
                 "HardGatesPassed": lint.passed,
                 "LintDetails": lint.to_dict(),
             }
@@ -143,16 +150,23 @@ def main() -> None:
     parser.add_argument("--idea", type=str, default=None, help="Single raw idea title.")
     parser.add_argument("--type", type=str, default="Social Post", help="Idea type.")
     parser.add_argument("--notes", type=str, default="", help="Optional context notes.")
+    parser.add_argument(
+        "--today",
+        action="store_true",
+        help="Flag processed task(s) for Today (defaults to False so your daily board never floods).",
+    )
     args = parser.parse_args()
 
     if args.idea:
-        ideas = [{"idea": args.idea, "type": args.type, "notes": args.notes}]
+        ideas: list[dict[str, Any]] = [
+            {"idea": args.idea, "type": args.type, "notes": args.notes, "today": args.today}
+        ]
     else:
         source_path = args.input or DEFAULT_SEED
         ideas = json.loads(source_path.read_text(encoding="utf-8"))
 
     controller = IdeaIntakeController()
-    result = controller.process_ideas(ideas)
+    result = controller.process_ideas(ideas, default_today=args.today)
     print(json.dumps(result, indent=2))
 
 

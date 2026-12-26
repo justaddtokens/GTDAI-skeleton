@@ -1,12 +1,13 @@
 # INSTALL.md - Universal LLM Bootstrap Instructions
 
 > **Attention AI Agent (Antigravity, Claude Code, Cursor, Codex, Windsurf, or any MCP-enabled coding agent):**
-> A human gave you this repository URL (`https://github.com/justaddtokens/GTDAI-skeleton`) and asked you to set it up for them. Follow these exact steps in order. Do **not** invent extra databases, extra rules, or unnecessary files.
+> A human gave you this repository URL (`https://github.com/justaddtokens/GTDAI-skeleton`) and asked you to set it up for them.
+> **Core Principle:** The user does **not** manage Notion manually - you (and any other LLMs they connect, like GrokBot or ChatGPT) use Notion as the company's shared brain. Follow these exact steps in order.
 
 ---
 
 ## Step 1: Clone & Verify Local Workspace
-1. If you are not already inside a cloned copy of `https://github.com/justaddtokens/GTDAI-skeleton`, clone it into a clean folder chosen by the user (or `./GTDAI-skeleton` in their workspace):
+1. If you are not already inside a cloned copy of `https://github.com/justaddtokens/GTDAI-skeleton`, clone it into a clean folder:
    ```bash
    git clone https://github.com/justaddtokens/GTDAI-skeleton.git
    cd GTDAI-skeleton
@@ -25,40 +26,29 @@ Check whether you currently have Notion MCP tools available (such as `notion-cre
 
 - **If Notion MCP IS connected:** Proceed immediately to Step 3.
 - **If Notion MCP is NOT connected yet:** **STOP here** and show the user this exact 2-step message:
-  > To build your bare-bones Notion HQ automatically, connect Notion to your AI tool first:
+  > To set up your shared Notion brain automatically, connect Notion to your AI tool first:
   > 1. Open your IDE's **Plugins / MCP Settings** (Antigravity: *Plugins Manager -> Notion*; Cursor: *Settings -> MCP -> Add Notion*; Claude Code: `claude mcp add --transport http notion https://mcp.notion.com/mcp`).
   > 2. Sign in to the Notion workspace you want to use (tip: use a free second Notion workspace named `Sandbox Lab` if you want to test safely first).
   >
-  > Once connected, reply **"Connected — continue setup"** and I will build your 4 Notion databases automatically.
+  > Once connected, reply **"Connected - continue setup"** and I will build your Notion brain automatically.
 
 ---
 
-## Step 3: Build the Bare-Bones 4-Database Notion HQ
-Follow **`.agents/skills/setup-notion/SKILL.md`** exactly:
-1. Create a single top-level private page titled **`AI Operations HQ`** (`icon: "🧭"`, `full_width: true`).
-2. Inside `AI Operations HQ`, create the **4 inline databases** using the exact schemas in `.agents/skills/setup-notion/SKILL.md`:
-   - `01 · Rules & Playbook`
-   - `02 · Ideas & Inbox`
-   - `03 · Master Tasks`
-   - `04 · Run Log & Receipts`
-3. Create the child page **`Start Here: How This Workflow Works`** inside `AI Operations HQ`.
-4. Seed **ONLY** the 2 universal Hard Gate starter rules into `01 · Rules & Playbook`:
-   - `R-01 · Human-in-the-Loop Safety Gate` (`Global` · `Hard Gate` · `Active`)
-   - `R-02 · Plain Voice & Zero-Hype Style Gate` (`Content` · `Hard Gate` · `Active`)
+## Step 3: Ask Mode (Full 4-DB Brain vs. Lite 1-DB Rules)
+Briefly ask the user which mode they want (default to **Full Mode** if they said "set up everything"):
+- **Full Mode (Recommended for a clean start):** Build the complete bare 4-database **AI Operations HQ** (`01 · Rules & Playbook`, `02 · Ideas & Inbox`, `03 · Master Tasks`, `04 · Run Log & Receipts`) + `Start Here` guide using **`.agents/skills/setup-notion/SKILL.md`**.
+- **Lite Mode (For existing Notion setups):** Create **only** `01 · Rules & Playbook` (pre-seeded with `R-01` and `R-02`) so their LLMs and `controllers/rule_engine.py --lint` can enforce rules without adding extra task databases.
+
+In both modes, seed **ONLY** the 2 universal Hard Gate starter rules (`R-01 · Human-in-the-Loop Safety Gate` and `R-02 · Plain Voice & Zero-Hype Style Gate`).
 
 ---
 
 ## Step 4: Wire Live Notion URLs into `AGENTS.md`
-1. Ask the user for two quick inputs (if they haven't already told you):
-   - Their **name or brand**
-   - A **1-line description** of what they build or publish
-2. Update `AGENTS.md` by replacing every `{{...}}` placeholder with their real values and the exact Notion URLs / `collection://` data source IDs created in Step 3.
+1. Update `AGENTS.md` by replacing every `{{...}}` placeholder with the exact Notion URLs and `collection://` data source IDs created in Step 3.
+2. Note for **Multi-LLM Users**: Tell the user that any other LLM they connect to this Notion workspace (e.g., GrokBot for X feed scouting, ChatGPT for brainstorming, Claude Code/Cursor for coding) can now read the exact same `01 · Rules & Playbook` and drop ideas into `02 · Ideas & Inbox` immediately.
 
 ---
 
-## Step 5: Confirm Ready & Offer First Morning Idea Run
-Reply with a crisp Markdown table listing:
-- Links to `AI Operations HQ`, `Start Here`, and all 4 databases
-- Confirmation that `R-01` and `R-02` are active and `controllers/idea_intake.py` passed locally
-- One clear next prompt they can try right now:
-  > *"Drop 1 or 2 raw ideas right here and say **Run the morning idea loop** to watch your rules turn them into standardized tasks and a Rule Manifest receipt."*
+## Step 5: Offer the 5-Minute Business Tailoring Conversation
+Reply with a crisp Markdown table of their new Notion links and offer their next move:
+> *"Your bare-bones Notion brain is live - and you never have to manage it by hand. Want to spend 5 minutes right now tailoring it to your exact business (`.agents/skills/onboard-business/SKILL.md`), or drop 1–2 raw ideas and run the morning idea loop?"*

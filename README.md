@@ -31,6 +31,15 @@
 
 ---
 
+## Want Visual Control? Watch Your Rules Flow (Live Glass-Box Demo)
+
+See exactly how the Lead Agent reads Notion rules, passes scoped briefs to subagents, and runs Python Hard Gates before `In Review`:
+
+- **Live Interactive Visualizer:** **[gtdai-flow-visualizer.x-games.workers.dev](https://gtdai-flow-visualizer.x-games.workers.dev)**
+- **Replay Your Own Runs:** Click **Load GTDAI Receipt** in the top bar and upload or paste any JSON file from `receipts/*.json` (or click the built-in **PASS** / **BLOCKED** demo buttons) to inspect which exact rules lit up and whether Python Hard Gates passed.
+
+---
+
 ## Install in 1 Prompt (Works Across Every Major Coding Agent)
 
 Open your AI coding agent and paste this single prompt:

@@ -48,6 +48,14 @@ Every controller in `controllers/` shares `rule_engine.py`, so adding a check on
 
 ---
 
+## Inspect Any Run Visually (Glass-Box Flow Visualizer)
+
+If you want to *see* exactly which rules loaded, how the Lead Agent passed briefs to subagents, and which Python Hard Gates passed or blocked:
+1. Open the live interactive visualizer at **[gtdai-flow-visualizer.x-games.workers.dev](https://gtdai-flow-visualizer.x-games.workers.dev)**.
+2. Click **Load GTDAI Receipt** in the top bar and upload or paste any JSON file from `receipts/*.json` (or test the built-in **Clean Run (PASS)** and **Violation Caught (BLOCKED)** demos).
+
+---
+
 ## Recap: The Whole System on One Screen
 
 1. **Notion (`01 · Rules & Playbook`)** = What you believe & enforce (visible, editable in 5 seconds).

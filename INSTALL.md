@@ -1,15 +1,15 @@
 # INSTALL.md - Universal LLM Bootstrap Instructions
 
 > **Attention AI Agent (Antigravity, Claude Code, Cursor, Codex, Windsurf, or any MCP-enabled coding agent):**
-> A human gave you this repository URL (`https://github.com/justaddtokens/hq-skeleton`) and asked you to set it up for them. Follow these exact steps in order. Do **not** invent extra databases, extra rules, or unnecessary files.
+> A human gave you this repository URL (`https://github.com/justaddtokens/GTDAI-skeleton`) and asked you to set it up for them. Follow these exact steps in order. Do **not** invent extra databases, extra rules, or unnecessary files.
 
 ---
 
 ## Step 1: Clone & Verify Local Workspace
-1. If you are not already inside a cloned copy of `https://github.com/justaddtokens/hq-skeleton`, clone it into a clean folder chosen by the user (or `./ai-hq` in their workspace):
+1. If you are not already inside a cloned copy of `https://github.com/justaddtokens/GTDAI-skeleton`, clone it into a clean folder chosen by the user (or `./GTDAI-skeleton` in their workspace):
    ```bash
-   git clone https://github.com/justaddtokens/hq-skeleton.git ai-hq
-   cd ai-hq
+   git clone https://github.com/justaddtokens/GTDAI-skeleton.git
+   cd GTDAI-skeleton
    ```
 2. Verify Python 3.10+ is available (`python --version` or `python3 --version`).
 3. Run the safe local dry-run test to prove the deterministic rule engine works:

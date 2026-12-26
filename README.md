@@ -1,17 +1,29 @@
-# AI Operations HQ (Bare Skeleton + Rule Plumbing)
+# GTDAI-skeleton (GTD + AI Operations HQ)
 
-> A clean, zero-clutter starter repository for running AI agents with **visible Notion rules**, **deterministic Python Hard Gates**, and **predictable morning workflows**.
+> A clean, bare-bones starter repository for running AI agents with **visible Notion rules**, **deterministic Python Hard Gates**, and **predictable GTD morning workflows**.
 
-Stop guessing how your AI model will behave every morning. Separate **visible rules** (Notion), **deterministic plumbing** (Python controllers & schemas), and **creative execution** (your LLM) so every idea turns into the exact same task structure, checked against your rules, with a receipt proving what ran.
+Stop guessing how your AI model will behave every morning. **GTDAI-skeleton** separates **visible rules** (Notion), **deterministic plumbing** (Python controllers & schemas), and **creative execution** (your LLM) so every idea turns into the exact same task structure, checked against your rules, with a receipt proving what ran.
+
+---
+
+## Is This Helpful For You?
+
+| Great Fit If... | Skip This If... |
+| :--- | :--- |
+| You drop ideas into AI and feel frustrated when tasks, formatting, or tone come out differently every day. | You only use AI for occasional one-off chat questions and don't want a repeatable workflow. |
+| You want your business rules, brand voice, and safety guardrails **visible in one Notion table** instead of buried in chat history. | You do not use Notion or an AI coding agent (Antigravity, Claude Code, Cursor, Codex, Windsurf). |
+| You want **code-level Hard Gates** (zero em dashes, zero banned hype words, mandatory `In Review` pause) enforced in Python rather than hoping the LLM remembers. | You are looking for a hosted SaaS app rather than a lightweight open-source starter repo you own and customize. |
+
+**Zero-Risk 2-Minute Local Trial (No Notion Required):** Clone the repo and run `python controllers/idea_intake.py`. It runs 100% locally in safe dry-run mode with zero API keys and zero Notion edits so you can inspect the standardized task JSON, **Rule Manifest**, and Hard Gate linter before connecting anything.
 
 ---
 
 ## Install in 1 Prompt (Works in Antigravity, Claude Code, Cursor & Codex)
 
-You do **not** need to install a proprietary plugin or build Notion databases by hand. Open your AI coding agent and paste this exact prompt:
+You do **not** need a proprietary plugin or manual Notion setup. Open your AI coding agent and paste this exact prompt:
 
 ```text
-Clone https://github.com/justaddtokens/hq-skeleton and follow INSTALL.md step-by-step to set up my bare-bones AI Operations HQ in Notion.
+Clone https://github.com/justaddtokens/GTDAI-skeleton and follow INSTALL.md step-by-step to set up my bare-bones AI Operations HQ in Notion.
 ```
 
 Your AI agent will automatically:
@@ -57,7 +69,7 @@ python controllers/idea_intake.py --idea "How I use Notion rules to keep AI cons
 ## Repository Map
 
 ```text
-hq-skeleton/
+GTDAI-skeleton/
 ├── INSTALL.md                                 # Universal LLM bootstrap instructions (start here)
 ├── AGENTS.md                                  # Bare-bones Operations Constitution (Antigravity / Codex)
 ├── CLAUDE.md                                  # Thin shim -> AGENTS.md (Claude Code)

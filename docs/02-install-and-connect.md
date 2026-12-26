@@ -20,7 +20,7 @@ You can go from zero to a working setup in under 5 minutes, either by letting yo
 Open any MCP-enabled AI coding agent (Antigravity, Claude Code, Cursor, Codex) and paste this single prompt:
 
 ```text
-Clone https://github.com/justaddtokens/hq-skeleton and follow INSTALL.md step-by-step to set up my bare-bones AI Operations HQ in Notion.
+Clone https://github.com/justaddtokens/GTDAI-skeleton and follow INSTALL.md step-by-step to set up my bare-bones AI Operations HQ in Notion.
 ```
 
 Your agent will read `INSTALL.md`, clone the repo, run the local dry-run test, check your Notion MCP connection (pausing with 2-step connect instructions if needed), and build your 4 Notion databases automatically.
@@ -32,8 +32,8 @@ Your agent will read `INSTALL.md`, clone the repo, run the local dry-run test, c
 If you prefer to clone the repo yourself first:
 
 ```bash
-git clone https://github.com/justaddtokens/hq-skeleton.git my-ai-hq
-cd my-ai-hq
+git clone https://github.com/justaddtokens/GTDAI-skeleton.git
+cd GTDAI-skeleton
 python controllers/idea_intake.py
 ```
 

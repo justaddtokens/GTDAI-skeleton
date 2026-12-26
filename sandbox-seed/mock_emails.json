@@ -1,0 +1,22 @@
+[
+  {
+    "id": "email-001",
+    "sender_name": "Elena Martinez",
+    "sender_email": "elena.martinez@example.com",
+    "subject": "Need listing photos + market prep for 3-bed in Rockridge, Oakland",
+    "location": "Rockridge, Oakland, CA",
+    "service_requested": "Listing photography, floor plan, and launch marketing pack",
+    "timeline": "Next Friday",
+    "body": "Hi, we are getting ready to list a 3-bed craftsman in Rockridge next Friday. Can you send your standard package pricing and availability?"
+  },
+  {
+    "id": "email-002",
+    "sender_name": "Marcus Chen",
+    "sender_email": "mchen.invest@example.com",
+    "subject": "Quick question about marketing a duplex",
+    "location": "Oakland, CA",
+    "service_requested": "Duplex listing marketing",
+    "timeline": "",
+    "body": "Hey, I might list a duplex in Oakland sometime soon. What is your cheapest rate?"
+  }
+]

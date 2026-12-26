@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "source": "Notion 01 · Rules & Playbook (Bare Starter Seed)",
+  "rules": [
+    {
+      "id": "R-01",
+      "name": "Human-in-the-Loop Safety Gate",
+      "scope": "Global",
+      "enforcement": "Hard Gate",
+      "active": true,
+      "instruction": "Never auto-publish social posts, send external emails/DMs, or push production deploys without human sign-off. Always save the draft, attach the Rule Manifest receipt, and set task Status to In Review.",
+      "checks": {
+        "required_status": "In Review"
+      }
+    },
+    {
+      "id": "R-02",
+      "name": "Plain Voice & Zero-Hype Style Gate",
+      "scope": "Content",
+      "enforcement": "Hard Gate",
+      "active": true,
+      "instruction": "Write in plain, direct, human language. Zero AI hype or clickbait buzzwords (game-changer, mind-blown, revolutionize, unlock the power, delve). Never use em dashes; use periods, commas, colons, parentheses, or short hyphens instead.",
+      "checks": {
+        "forbid_em_dash": true,
+        "banned_phrases": [
+          "game-changer",
+          "game changer",
+          "mind-blown",
+          "mind blown",
+          "revolutionize",
+          "unlock the power",
+          "this changes everything",
+          "delve"
+        ]
+      }
+    }
+  ]
+}

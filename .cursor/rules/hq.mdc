@@ -1,0 +1,14 @@
+---
+description: AI Operations HQ (Bare Skeleton) universal workspace rules, Notion control plane, and deterministic rule plumbing.
+globs:
+alwaysApply: true
+---
+
+# Cursor Rule Shim -> AGENTS.md
+
+Always read and follow `AGENTS.md` at the repository root as the single source of truth for this workspace:
+- First-time setup: follow `INSTALL.md` and `.agents/skills/setup-notion/SKILL.md`.
+- Morning idea workflow: follow `.agents/skills/morning-idea-loop/SKILL.md`.
+- Daily ops & Kanban gates: follow `.agents/skills/daily-ops/SKILL.md`.
+- Never auto-publish or bypass `In Review` (R-01) and never use em dashes or AI hype buzzwords in content (R-02).
+- Always run `python controllers/idea_intake.py` to enforce code-level Hard Gates and generate a visible Rule Manifest receipt.

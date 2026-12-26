@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local env & secrets
+.env
+.env.*
+
+# Generated run outputs (keep folders via .gitkeep, do not commit personal drafts/receipts)
+drafts/*.md
+receipts/*.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db

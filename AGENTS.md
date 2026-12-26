@@ -32,8 +32,9 @@ This skeleton starts intentionally bare with **2 universal Hard Gates** (mirrore
 - **Deterministic Rule Engine & Linter:** `controllers/rule_engine.py` + `controllers/idea_intake.py`
 - **Full New-User Knowledgebase:** `docs/` (`01-why-this-works.md` through `05-rule-plumbing-and-compounding.md`)
 
-## 5. Mandatory Receipt Rule
-Every workflow run must:
-1. Compile active rules from Notion `01 · Rules & Playbook` (synced to `rules/active_rules.json`).
-2. Pass deterministic Hard Gate checks via `controllers/rule_engine.py`.
-3. Stamp a visible **Rule Manifest** onto the output and log a row in **04 · Run Log & Receipts**.
+## 5. Mandatory Receipt Rule (Business Deliverables Only)
+- **Casual Q&A Bypass:** If the user asks a quick personal or informational question (e.g., recipes, definitions, quick brainstorming), answer naturally without logging to Notion or running Python Hard Gates.
+- **Business Deliverables:** Every business workflow run (ideas, tasks, client drafts, reports) must:
+  1. Compile active rules from Notion `01 · Rules & Playbook` (synced to `rules/active_rules.json`).
+  2. Pass deterministic Hard Gate checks via `controllers/rule_engine.py`.
+  3. Stamp a visible **Rule Manifest** onto the output and log a row in **04 · Run Log & Receipts**.
